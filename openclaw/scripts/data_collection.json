@@ -1,0 +1,15 @@
+{
+    "name": "data_collection_default",
+    "description": "默认数据采集脚本",
+    "steps": [
+        {
+            "action": "search",
+            "description": "搜索数据源",
+            "fields": ["title", "content", "source", "date"]
+        },
+        {
+            "action": "screenshot",
+            "description": "截图保存数据源"
+        }
+    ]
+}

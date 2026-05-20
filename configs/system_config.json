@@ -1,0 +1,110 @@
+{
+    "system": {
+        "name": "AI-System",
+        "version": "2.0.0",
+        "description": "全自动AI工作系统 - AstrBot + Hermes + OpenClaw 三层架构"
+    },
+    "api": {
+        "provider": "deepseek",
+        "base_url": "https://api.deepseek.com/v1",
+        "api_key": "",
+        "model": "deepseek-v4-pro",
+        "max_tokens": 4096,
+        "temperature": 0.7
+    },
+    "hermes": {
+        "host": "0.0.0.0",
+        "port": 8000,
+        "model": "deepseek-v4-pro",
+        "max_parallel_tasks": 5,
+        "task_timeout": 300,
+        "quality_check_enabled": true,
+        "decision_engine": {
+            "enabled": true,
+            "complexity_thresholds": {
+                "worker": 2,
+                "single_llm": 4,
+                "hermes_workflow": 6,
+                "metagpt": 10
+            }
+        }
+    },
+    "astrbot": {
+        "enabled": true,
+        "webui_url": "http://127.0.0.1:6185",
+        "data_dir": "D:/mysoftware/thedouyin/deploy-stack/state/astrbot-data",
+        "default_persona": "ai-work-system",
+        "mcp_enabled": true
+    },
+    "openclaw": {
+        "enabled": true,
+        "gateway_port": 18789,
+        "gateway_token": "",
+        "workspace": "D:/mysoftware/thedouyin/deploy-stack/state/openclaw-workspace",
+        "headless": true,
+        "screenshot_dir": "openclaw/screenshots",
+        "default_timeout": 30,
+        "max_retries": 3
+    },
+    "metagpt": {
+        "enabled": true,
+        "host": "metagpt",
+        "port": 8000,
+        "trigger_complexity": 7
+    },
+    "ollama": {
+        "enabled": true,
+        "host": "localhost",
+        "port": 11434,
+        "model": "deepseek-v4-pro"
+    },
+    "workers": {
+        "python_worker": {
+            "workspace": "workers/python_worker/workspace",
+            "execution_timeout": 120
+        },
+        "latex_worker": {
+            "output_dir": "data/reports",
+            "default_document_class": "article"
+        },
+        "chart_worker": {
+            "output_dir": "data/reports/charts",
+            "default_dpi": 150
+        },
+        "crawler_worker": {
+            "data_dir": "data/raw",
+            "max_pages": 3,
+            "request_timeout": 30
+        }
+    },
+    "memory": {
+        "storage_dir": "data/memory",
+        "max_history": 200,
+        "context_limit": 20
+    },
+    "quality": {
+        "strict_mode": false,
+        "auto_fix_enabled": true,
+        "check_data_integrity": true,
+        "check_code_runnable": true,
+        "check_logic_consistency": true
+    },
+    "workflows": {
+        "market_research": {
+            "enabled": true,
+            "phases": ["data_collection", "data_analysis", "parallel_analysis", "report_generation"]
+        },
+        "math_modeling": {
+            "enabled": true,
+            "phases": ["problem_analysis", "model_selection", "algorithm_design", "code_experiment", "paper_generation"]
+        }
+    },
+    "data_directories": {
+        "raw": "D:/mysoftware/thedouyin/deploy-stack/data/raw",
+        "processed": "D:/mysoftware/thedouyin/deploy-stack/data/processed",
+        "reports": "D:/mysoftware/thedouyin/deploy-stack/data/reports",
+        "charts": "D:/mysoftware/thedouyin/deploy-stack/data/reports/charts",
+        "memory": "D:/mysoftware/thedouyin/deploy-stack/data/memory",
+        "logs": "D:/mysoftware/thedouyin/deploy-stack/logs"
+    }
+}

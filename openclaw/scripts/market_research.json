@@ -1,0 +1,21 @@
+{
+    "name": "market_research_default",
+    "description": "默认市场调研脚本",
+    "steps": [
+        {
+            "action": "search",
+            "description": "搜索目标商品",
+            "fields": ["title", "price", "sales", "rating", "reviews"]
+        },
+        {
+            "action": "extract_products",
+            "platform": "pinduoduo",
+            "max_items": 50,
+            "description": "提取商品列表"
+        },
+        {
+            "action": "screenshot",
+            "description": "截图保存搜索结果"
+        }
+    ]
+}

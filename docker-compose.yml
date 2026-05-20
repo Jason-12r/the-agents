@@ -1,0 +1,158 @@
+services:
+  hermes:
+    build:
+      context: "."
+      dockerfile: hermes/Dockerfile
+    container_name: hermes
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      AI_SYSTEM_ROOT: /app
+      AIROUTER_BASE_URL: https://api.deepseek.com/v1
+      AIROUTER_API_KEY: ${AIROUTER_API_KEY}
+      HERMES_MODEL: deepseek-v4-pro
+      HERMES_RUN_MODE: linked
+      HERMES_SYSTEM_PROMPT: "You are Hermes, the orchestration layer for AstrBot. Plan tasks, coordinate analysis, and speak in structured Chinese."
+      META_GPT_URL: http://metagpt:8000
+      OPENCLAW_GATEWAY_URL: http://host.docker.internal:18789
+      ASTRBOT_WEBUI_URL: http://host.docker.internal:6185
+    volumes:
+      - "./state:/app/state"
+      - "./data:/app/data"
+      - "./logs:/app/logs"
+      - "./configs:/app/configs"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - ollama
+      - metagpt
+      - openclaw
+    networks:
+      - ai-stack
+
+  ollama:
+    build:
+      context: "./ollama"
+      dockerfile: Dockerfile
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    environment:
+      AIROUTER_BASE_URL: https://api.deepseek.com/v1
+      AIROUTER_API_KEY: ${AIROUTER_API_KEY}
+      OLLAMA_MODEL: deepseek-v4-pro
+    networks:
+      - ai-stack
+
+  metagpt:
+    build:
+      context: "./metagpt"
+      dockerfile: Dockerfile
+    container_name: metagpt
+    restart: unless-stopped
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - "./state/metagpt:/root/.metagpt"
+      - "./metagpt/workspace:/app/metagpt/workspace"
+    depends_on:
+      - ollama
+    networks:
+      - ai-stack
+
+  openclaw:
+    build:
+      context: "./openclaw"
+      dockerfile: Dockerfile
+    container_name: openclaw
+    restart: unless-stopped
+    ports:
+      - "18789:18789"
+    environment:
+      AI_SYSTEM_ROOT: /app
+      PYTHONUNBUFFERED: "1"
+      SCREENSHOT_DIR: /app/screenshots
+      SCRIPT_DIR: /app/scripts
+      GATEWAY_PORT: "18789"
+    volumes:
+      - "./openclaw/screenshots:/app/screenshots"
+      - "./openclaw/scripts:/app/scripts"
+      - "./data/raw:/app/data"
+      - "./state/openclaw-state:/app/state"
+      - "./state/openclaw-workspace:/app/workspace"
+    networks:
+      - ai-stack
+
+  python-worker:
+    build:
+      context: "./workers/python_worker"
+      dockerfile: Dockerfile
+    container_name: python-worker
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      WORKSPACE_DIR: /app/workspace
+    volumes:
+      - "./workers/python_worker/workspace:/app/workspace"
+      - "./data:/app/data"
+    networks:
+      - ai-stack
+
+  latex-worker:
+    build:
+      context: "./workers/latex_worker"
+      dockerfile: Dockerfile
+    container_name: latex-worker
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      OUTPUT_DIR: /app/output
+    volumes:
+      - "./data/reports:/app/output"
+    networks:
+      - ai-stack
+
+  chart-worker:
+    build:
+      context: "./workers/chart_worker"
+      dockerfile: Dockerfile
+    container_name: chart-worker
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      OUTPUT_DIR: /app/output
+    volumes:
+      - "./data/reports/charts:/app/output"
+    networks:
+      - ai-stack
+
+  crawler-worker:
+    build:
+      context: "./workers/crawler_worker"
+      dockerfile: Dockerfile
+    container_name: crawler-worker
+    restart: unless-stopped
+    ports:
+      - "8084:8084"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      DATA_DIR: /app/data
+    volumes:
+      - "./data/raw:/app/data"
+    networks:
+      - ai-stack
+
+networks:
+  ai-stack:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
